@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1404px;height:1280px;overflow:hidden;background:#02000a}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1404" height="1280"></canvas>
+<script>
+const C = document.getElementById('c');
+const ctx = C.getContext('2d');
+const W = 1404, H = 1280;
+
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+/* ════════════════════
+   BACKGROUND
+════════════════════ */
+// Deep space — darker, richer purple-black
+const bg = ctx.createRadialGradient(W/2, H*0.35, 0, W/2, H*0.6, 1100);
+bg.addColorStop(0,   '#190340');
+bg.addColorStop(0.22,'#0f0228');
+bg.addColorStop(0.55,'#060115');
+bg.addColorStop(1,   '#010006');
+ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+// Subtle vignette corners
+[[0,0],[W,0],[0,H],[W,H]].forEach(([cx,cy])=>{
+  const g=ctx.createRadialGradient(cx,cy,0,cx,cy,700);
+  g.addColorStop(0,'rgba(0,0,0,0.55)');
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+});
+
+/* ════════════════════
+   STARS
+════════════════════ */
+let s=7919; function sr(){s=(s*49297+233453)%233280;return s/233280;}
+// Tiny dim
+for(let i=0;i<900;i++){
+  ctx.beginPath();ctx.arc(sr()*W,sr()*H,sr()*0.7+0.1,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255,245,225,${sr()*0.28+0.05})`; ctx.fill();
+}
+// Medium
+for(let i=0;i<100;i++){
+  ctx.beginPath();ctx.arc(sr()*W,sr()*H,sr()*1.4+0.5,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255,250,220,${sr()*0.45+0.18})`; ctx.fill();
+}
+// Bright with glow — sparser, more dramatic
+for(let i=0;i<20;i++){
+  const x=sr()*W, y=sr()*H*0.72, r=sr()*2.8+1.8, a=sr()*0.35+0.65;
+  const g=ctx.createRadialGradient(x,y,0,x,y,r*10);
+  g.addColorStop(0,`rgba(255,248,218,${a*0.20})`);
+  g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r*10,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=`rgba(255,252,238,${a})`; ctx.fill();
+}
+
+/* ════════════════════
+   MANDALA — y=1000
+   Upper arcs visible behind cards
+════════════════════ */
+const mcx=W/2, mcy=1000;
+
+const aura=ctx.createRadialGradient(mcx,mcy,300,mcx,mcy,800);
+aura.addColorStop(0,'rgba(150,105,40,0.06)');
+aura.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle=aura; ctx.beginPath(); ctx.arc(mcx,mcy,800,0,Math.PI*2); ctx.fill();
+
+function ring(r,a,w=1,d=[]){
+  ctx.beginPath(); ctx.arc(mcx,mcy,r,0,Math.PI*2);
+  ctx.strokeStyle=`rgba(200,168,75,${a})`; ctx.lineWidth=w;
+  ctx.setLineDash(d); ctx.stroke(); ctx.setLineDash([]);
+}
+ring(800,0.025); ring(760,0.04,[5,11]); ring(720,0.03); ring(680,0.055,[4,8]);
+ring(640,0.04);  ring(600,0.08,[3,7]); ring(560,0.05); ring(520,0.11,1.1,[6,9]);
+ring(480,0.07);  ring(440,0.16,1.4,[7,10]); ring(400,0.09,[3,5]);
+ring(360,0.24,1.5); ring(320,0.11,[4,7]); ring(280,0.32,2);
+ring(240,0.14,[2,4]); ring(200,0.40,2); ring(155,0.18,[4,5]);
+ring(110,0.46,1.5); ring(68,0.38,1.2); ring(28,0.52,2);
+
+// Spokes
+for(let i=0;i<24;i++){
+  const a=(i/24)*Math.PI*2;
+  ctx.beginPath();
+  ctx.moveTo(mcx+Math.cos(a)*55,mcy+Math.sin(a)*55);
+  ctx.lineTo(mcx+Math.cos(a)*800,mcy+Math.sin(a)*800);
+  ctx.strokeStyle='rgba(200,168,75,0.03)'; ctx.lineWidth=1; ctx.stroke();
+}
+for(let i=0;i<8;i++){
+  const a=(i/8)*Math.PI*2;
+  ctx.beginPath();
+  ctx.moveTo(mcx+Math.cos(a)*28,mcy+Math.sin(a)*28);
+  ctx.lineTo(mcx+Math.cos(a)*800,mcy+Math.sin(a)*800);
+  ctx.strokeStyle='rgba(200,168,75,0.08)'; ctx.lineWidth=1.2; ctx.stroke();
+}
+[440,360,280,200].forEach(r=>{
+  const n=r>300?20:14;
+  for(let i=0;i<n;i++){
+    const a=(i/n)*Math.PI*2;
+    ctx.beginPath();
+    ctx.arc(mcx+Math.cos(a)*r,mcy+Math.sin(a)*r,2.2,0,Math.PI*2);
+    ctx.fillStyle='rgba(200,168,75,0.28)'; ctx.fill();
+  }
+});
+// Center compass
+for(let i=0;i<4;i++){
+  const a=(i/4)*Math.PI*2-Math.PI/4;
+  ctx.beginPath();
+  ctx.moveTo(mcx+Math.cos(a)*7,mcy+Math.sin(a)*7);
+  ctx.lineTo(mcx+Math.cos(a+Math.PI/8)*24,mcy+Math.sin(a+Math.PI/8)*24);
+  ctx.lineTo(mcx+Math.cos(a+Math.PI/4)*7,mcy+Math.sin(a+Math.PI/4)*7);
+  ctx.strokeStyle='rgba(215,182,88,0.88)'; ctx.lineWidth=1.5; ctx.stroke();
+}
+ctx.beginPath(); ctx.arc(mcx,mcy,7,0,Math.PI*2);
+ctx.fillStyle='rgba(222,192,106,0.72)'; ctx.fill();
+
+/* ════════════════════
+   CARD FAN
+   pivot y=1580, r=920
+   tops at y≈660
+════════════════════ */
+const NCARD=21;
+const fanR=920, fanCx=W/2, fanCy=H+300;
+const fanSpread=Math.PI*0.54;
+const fanStart=-Math.PI/2-fanSpread/2;
+const cW=106, cH=178;
+
+for(let i=0;i<NCARD;i++){
+  const t=i/(NCARD-1);
+  const angle=fanStart+t*fanSpread;
+  const cx2=fanCx+Math.cos(angle)*fanR;
+  const cy2=fanCy+Math.sin(angle)*fanR;
+  const dc=Math.abs(t-0.5);
+  const isC=dc<0.06, isNC=dc<0.18;
+
+  ctx.save();
+  ctx.translate(cx2,cy2);
+  ctx.rotate(angle+Math.PI/2);
+
+  ctx.shadowColor='rgba(0,0,0,0.9)';
+  ctx.shadowBlur=28; ctx.shadowOffsetX=5; ctx.shadowOffsetY=11;
+
+  const cg=ctx.createLinearGradient(-cW/2,-cH/2,cW/2,cH/2);
+  if(isC){
+    cg.addColorStop(0,'#2e0c6a'); cg.addColorStop(0.5,'#1c054c'); cg.addColorStop(1,'#10022e');
+  } else if(isNC){
+    cg.addColorStop(0,'#220956'); cg.addColorStop(0.5,'#14043c'); cg.addColorStop(1,'#0c0124');
+  } else {
+    cg.addColorStop(0,'#17063e'); cg.addColorStop(0.5,'#0e022a'); cg.addColorStop(1,'#060118');
+  }
+  ctx.fillStyle=cg;
+  rr(-cW/2,-cH/2,cW,cH,7); ctx.fill();
+  ctx.shadowBlur=0;
+
+  ctx.strokeStyle=isC?'rgba(238,202,108,0.92)':isNC?'rgba(212,178,80,0.65)':'rgba(188,158,70,0.42)';
+  ctx.lineWidth=isC?2.2:1.5;
+  rr(-cW/2,-cH/2,cW,cH,7); ctx.stroke();
+
+  ctx.strokeStyle='rgba(200,168,75,0.15)'; ctx.lineWidth=0.8;
+  rr(-cW/2+7,-cH/2+7,cW-14,cH-14,5); ctx.stroke();
+
+  const ig=ctx.createRadialGradient(0,-cH*0.1,0,0,0,cH*0.7);
+  ig.addColorStop(0,`rgba(200,168,75,${isC?0.20:isNC?0.11:0.06})`);
+  ig.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=ig; rr(-cW/2+7,-cH/2+7,cW-14,cH-14,5); ctx.fill();
+
+  ctx.save(); ctx.rotate(Math.PI/4);
+  const ds=isC?15:isNC?11:9;
+  ctx.fillStyle=`rgba(208,176,78,${isC?0.80:isNC?0.48:0.32})`;
+  ctx.fillRect(-ds/2,-ds/2,ds,ds); ctx.restore();
+
+  ctx.font=`${isC?14:11}px serif`;
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillStyle=`rgba(220,188,92,${isC?0.72:0.30})`;
+  ctx.fillText('✦',-cW/2+6,-cH/2+4);
+  ctx.textAlign='right'; ctx.textBaseline='bottom';
+  ctx.fillText('✦',cW/2-6,cH/2-4);
+
+  if(isC){
+    const eg=ctx.createRadialGradient(0,0,0,0,0,cH*0.8);
+    eg.addColorStop(0,'rgba(200,168,75,0.08)'); eg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=eg; ctx.fillRect(-cW,-cH,cW*2,cH*2);
+  }
+  ctx.restore();
+}
+
+/* ════════════════════
+   ATMOSPHERIC LIGHT
+════════════════════ */
+// Title glow — soft violet haze
+const tg=ctx.createRadialGradient(W/2,220,0,W/2,260,480);
+tg.addColorStop(0,'rgba(140,80,200,0.12)');
+tg.addColorStop(0.6,'rgba(90,40,160,0.05)');
+tg.addColorStop(1,'rgba(0,0,0,0)');
+ctx.fillStyle=tg; ctx.fillRect(0,0,W,H);
+
+// Narrow gold beam from title down
+const beam=ctx.createLinearGradient(W/2-1,350,W/2+1,350);
+const beam2=ctx.createLinearGradient(W/2-220,350,W/2+220,350);
+beam2.addColorStop(0,'rgba(200,168,75,0)');
+beam2.addColorStop(0.5,'rgba(200,168,75,0.035)');
+beam2.addColorStop(1,'rgba(200,168,75,0)');
+ctx.fillStyle=beam2; ctx.fillRect(W/2-220,380,440,H-380);
+
+/* ════════════════════
+   TYPOGRAPHY — minimal
+════════════════════ */
+ctx.textAlign='center'; ctx.textBaseline='middle';
+
+// ── Main title — large, luminous ──
+ctx.font='400 138px "Palatino Linotype","Book Antiqua",Palatino,Georgia,serif';
+// outer glow
+ctx.shadowColor='rgba(218,188,108,0.50)'; ctx.shadowBlur=100;
+ctx.fillStyle='rgba(242,220,152,0.14)';
+ctx.fillText('Mystic Tarot', W/2, 220);
+// mid glow
+ctx.shadowBlur=45;
+ctx.fillStyle='rgba(242,220,152,0.55)';
+ctx.fillText('Mystic Tarot', W/2, 220);
+// crisp
+ctx.shadowBlur=16;
+ctx.fillStyle='#eed98e';
+ctx.fillText('Mystic Tarot', W/2, 220);
+ctx.shadowBlur=0;
+
+// ── Chinese subtitle — elegant, spaced ──
+ctx.font='300 58px "PingFang SC","Heiti SC","STSong","Microsoft YaHei",sans-serif';
+ctx.shadowColor='rgba(200,168,75,0.45)'; ctx.shadowBlur=30;
+ctx.fillStyle='rgba(198,164,72,0.88)';
+ctx.fillText('神  谕  塔  罗', W/2, 322);
+ctx.shadowBlur=0;
+
+// ── Thin gold rule ──
+const dL=340;
+const gd=ctx.createLinearGradient(W/2-dL/2,0,W/2+dL/2,0);
+gd.addColorStop(0,'rgba(200,168,75,0)');
+gd.addColorStop(0.2,'rgba(200,168,75,0.45)');
+gd.addColorStop(0.5,'rgba(225,192,100,0.85)');
+gd.addColorStop(0.8,'rgba(200,168,75,0.45)');
+gd.addColorStop(1,'rgba(200,168,75,0)');
+ctx.beginPath(); ctx.moveTo(W/2-dL/2,382); ctx.lineTo(W/2+dL/2,382);
+ctx.strokeStyle=gd; ctx.lineWidth=1.2; ctx.stroke();
+// center diamond
+ctx.save(); ctx.translate(W/2,382); ctx.rotate(Math.PI/4);
+ctx.fillStyle='rgba(225,192,100,0.80)'; ctx.fillRect(-5,-5,10,10); ctx.restore();
+
+// ── ONE subtle line — the only remaining text ──
+ctx.font='300 24px "PingFang SC","Heiti SC","Microsoft YaHei",sans-serif';
+ctx.fillStyle='rgba(200,168,75,0.40)';
+ctx.fillText('RIDER · WAITE  ·  78 CARDS', W/2, 428);
+
+/* ════════════════════
+   FRAME
+════════════════════ */
+// Top border
+ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(W,0);
+ctx.strokeStyle='rgba(200,168,75,0.18)'; ctx.lineWidth=2.5; ctx.stroke();
+ctx.beginPath(); ctx.moveTo(0,4); ctx.lineTo(W,4);
+ctx.strokeStyle='rgba(200,168,75,0.06)'; ctx.lineWidth=1; ctx.stroke();
+
+// Corner ✦
+[[28,24],[W-28,24],[28,H-24],[W-28,H-24]].forEach(([x,y])=>{
+  ctx.font='26px serif'; ctx.fillStyle='rgba(200,168,75,0.25)';
+  ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('✦',x,y);
+});
+
+// Side vignettes
+const lv=ctx.createLinearGradient(0,0,180,0);
+lv.addColorStop(0,'rgba(1,0,8,0.65)'); lv.addColorStop(1,'rgba(1,0,8,0)');
+ctx.fillStyle=lv; ctx.fillRect(0,0,180,H);
+const rv=ctx.createLinearGradient(W-180,0,W,0);
+rv.addColorStop(0,'rgba(1,0,8,0)'); rv.addColorStop(1,'rgba(1,0,8,0.65)');
+ctx.fillStyle=rv; ctx.fillRect(W-180,0,180,H);
+
+// Heavy bottom vignette — cards fade into darkness
+const bv=ctx.createLinearGradient(0,H-340,0,H);
+bv.addColorStop(0,'rgba(1,0,8,0)');
+bv.addColorStop(0.4,'rgba(1,0,8,0.25)');
+bv.addColorStop(1,'rgba(1,0,8,0.96)');
+ctx.fillStyle=bv; ctx.fillRect(0,H-340,W,340);
+
+// Bottom border
+ctx.beginPath(); ctx.moveTo(0,H-1); ctx.lineTo(W,H-1);
+ctx.strokeStyle='rgba(200,168,75,0.12)'; ctx.lineWidth=2; ctx.stroke();
+</script>
+</body>
+</html>

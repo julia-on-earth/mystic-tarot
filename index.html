@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080300">
+<title>✦ Mystic Tarot ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cinzel+Decorative:wght@400;700&family=Noto+Sans+SC:wght@100;200;300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles/main.css">
+<link rel="stylesheet" href="./styles/flow.css">
+</head>
+<body>
+
+<!-- 动态银河漩涡背景 — 最底层 -->
+<canvas id="galaxyCanvas"></canvas>
+<!-- 静态闪烁叠加星场 -->
+<canvas id="bg-canvas"></canvas>
+<!-- corner nebula glows -->
+<div class="nebula nebula-tr" aria-hidden="true"></div>
+<div class="nebula nebula-br" aria-hidden="true"></div>
+
+<div id="magic-circle" aria-hidden="true">
+  <svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="250" cy="250" r="246" fill="none" stroke="rgba(212,145,42,.18)" stroke-width="1.5"/>
+    <circle cx="250" cy="250" r="228" fill="none" stroke="rgba(212,145,42,.08)" stroke-width="1" stroke-dasharray="5 9"/>
+    <circle cx="250" cy="250" r="210" fill="none" stroke="rgba(212,145,42,.06)" stroke-width="1"/>
+    <polygon points="250,28 462,335 38,335" fill="none" stroke="rgba(212,145,42,.10)" stroke-width="1"/>
+    <polygon points="250,472 38,165 462,165" fill="none" stroke="rgba(212,145,42,.10)" stroke-width="1"/>
+    <circle cx="250" cy="250" r="130" fill="none" stroke="rgba(212,145,42,.12)" stroke-width="1.2"/>
+    <circle cx="250" cy="250" r="75"  fill="none" stroke="rgba(212,145,42,.14)" stroke-width="1" stroke-dasharray="3 5"/>
+    <circle cx="250" cy="250" r="30"  fill="none" stroke="rgba(212,145,42,.18)" stroke-width="1.2"/>
+    <g stroke="rgba(212,145,42,.22)" stroke-width="1.5">
+      <line x1="250" y1="4"   x2="250" y2="22"/>  <line x1="250" y1="478" x2="250" y2="496"/>
+      <line x1="4"   y1="250" x2="22"  y2="250"/> <line x1="478" y1="250" x2="496" y2="250"/>
+      <line x1="69"  y1="69"  x2="82"  y2="82"/>  <line x1="418" y1="69"  x2="431" y2="82"/>
+      <line x1="69"  y1="431" x2="82"  y2="418"/> <line x1="418" y1="431" x2="431" y2="418"/>
+    </g>
+    <circle cx="250" cy="250" r="6" fill="rgba(212,145,42,.40)"/>
+  </svg>
+</div>
+
+<button id="btn-fullscreen" aria-label="全屏切换" title="全屏">⛶</button>
+<button id="btn-camera" aria-label="手势控制" title="摄像头手势控制">◎</button>
+
+<!-- ══ CAMERA GESTURE OVERLAY ══ -->
+<div id="cam-overlay">
+  <div id="cam-header">
+    <span id="cam-status-dot"></span>
+    <span id="cam-status-txt">手势控制</span>
+    <button id="cam-close" aria-label="关闭">✕</button>
+  </div>
+  <canvas id="cam-canvas"></canvas>
+  <video id="cam-video" playsinline muted></video>
+  <div id="cam-label">正在加载 AI 模型…</div>
+  <div id="cam-guide">↔ 挥手旋转牌环 &nbsp;·&nbsp; 👌 捏合手势选牌</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 0 · 封面 COVER
+══════════════════════════════════════════ -->
+<div id="s-cover" class="screen active">
+  <div class="cov-inner">
+    <div class="cov-emblem" aria-hidden="true">
+      <svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+        <line x1="0"  y1="38" x2="40" y2="38" stroke="#d4912a" stroke-width=".8" opacity=".5"/>
+        <line x1="80" y1="38" x2="120" y2="38" stroke="#d4912a" stroke-width=".8" opacity=".5"/>
+        <polygon points="60,6 65,24 52,16 68,16 55,24" fill="none" stroke="#d4912a" stroke-width="1.4"/>
+        <circle cx="60" cy="50" r="11" fill="none" stroke="#d4912a" stroke-width="1.2"/>
+        <circle cx="60" cy="50" r="3.5" fill="#d4912a" opacity=".75"/>
+        <line x1="60" y1="6" x2="60" y2="0" stroke="#d4912a" stroke-width="1.4"/>
+        <line x1="60" y1="61" x2="60" y2="80" stroke="#d4912a" stroke-width=".7" opacity=".4"/>
+        <line x1="38" y1="24" x2="34" y2="20" stroke="#d4912a" stroke-width=".8" opacity=".5"/>
+        <line x1="82" y1="24" x2="86" y2="20" stroke="#d4912a" stroke-width=".8" opacity=".5"/>
+      </svg>
+    </div>
+    <h1 class="cov-en">MYSTIC TAROT</h1>
+    <p  class="cov-cn">神秘塔罗</p>
+    <div class="cov-rule"><span>✦</span></div>
+    <p  class="cov-tagline">每一张牌都是命运的回响<br>让古老的智慧为你指引前路</p>
+    <button class="gold-btn pulse-btn" id="btn-cover-start">开启占卜</button>
+    <p  class="cov-foot">78 张牌 · 三种牌阵 · 无限启示</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 · 提问 + 选择牌阵（合并）
+══════════════════════════════════════════ -->
+<div id="s-question" class="screen">
+  <div class="flow-nav">
+    <button class="back-btn" data-to="s-cover">← 返回封面</button>
+  </div>
+  <div class="q-inner">
+
+    <div class="screen-hd">
+      <div class="screen-rune">✦</div>
+      <h2 class="screen-title">开启占卜</h2>
+      <p class="screen-eyebrow">写下你想探索的问题，再选择适合的牌阵</p>
+    </div>
+
+    <!-- 塔罗指引 — 可折叠 -->
+    <details class="tips-card">
+      <summary class="tips-summary">
+        <span class="tips-icon">🔮</span>
+        <span class="tips-label">塔罗指引 · 如何与牌建立连接？</span>
+        <span class="tips-hint-txt">点击展开</span>
+        <span class="tips-chevron">▾</span>
+      </summary>
+      <div class="tips-body">
+
+        <!-- 塔罗是什么 -->
+        <div class="tips-section">
+          <div class="tips-sec-hd">✦ 塔罗是什么？</div>
+          <p class="tips-sec-body">塔罗牌起源于15世纪欧洲，共78张，分为大阿卡纳（22张，代表人生重要议题）和小阿卡纳（56张，涵盖日常生活）。它不是预言工具，而是一面镜子——帮助你从不同角度审视内心，激活直觉与洞见。</p>
+        </div>
+
+        <!-- 适合的问题 -->
+        <div class="tips-section">
+          <div class="tips-sec-hd tips-sec-hd--good">✅ 适合问塔罗的问题</div>
+          <ul class="tips-eg-list">
+            <li>「我在这段关系中应该关注什么？」</li>
+            <li>「我目前面临的内在阻碍是什么？」</li>
+            <li>「我在事业上需要什么样的觉醒？」</li>
+            <li>「我如何才能更真实地做自己？」</li>
+            <li>「这次变化对我意味着什么？」</li>
+          </ul>
+          <div class="tips-callout tips-callout--gold">
+            💡 开放式 · 聚焦自身 · 允许多元解读 = 最好的塔罗问题
+          </div>
+        </div>
+
+        <!-- 不适合的问题 -->
+        <div class="tips-section">
+          <div class="tips-sec-hd tips-sec-hd--caution">✗ 不太适合的问题</div>
+          <ul class="tips-rephrase-list">
+            <li>
+              <span class="tips-q-orig">「我会升职吗？」</span>
+              <span class="tips-arrow">→</span>
+              <span class="tips-q-better">改为「我在职场上应如何精进？」</span>
+            </li>
+            <li>
+              <span class="tips-q-orig">「他/她爱我吗？」</span>
+              <span class="tips-arrow">→</span>
+              <span class="tips-q-better">改为「这段关系对我的成长有何意义？」</span>
+            </li>
+            <li>
+              <span class="tips-q-orig">「彩票号码是多少？」</span>
+              <span class="tips-arrow">→</span>
+              <span class="tips-q-better">塔罗给洞见，非预言</span>
+            </li>
+            <li>
+              <span class="tips-q-orig">心情很差时强行抽牌</span>
+              <span class="tips-arrow">→</span>
+              <span class="tips-q-better">先让自己平静下来</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 三牌阵说明 -->
+        <div class="tips-section">
+          <div class="tips-sec-hd">✦ 三牌阵说明</div>
+          <ul class="tips-spread-list">
+            <li><span class="tips-spread-key">过去</span>影响当下的过往经历或已播下的种子</li>
+            <li><span class="tips-spread-key">现在</span>你此刻真实所处的状态与核心能量</li>
+            <li><span class="tips-spread-key">未来</span>在当前轨迹下可能的走向与提示</li>
+          </ul>
+          <div class="tips-callout tips-callout--moon">
+            🌙 逆位（倒置）牌不是坏兆头，而是提示能量受阻或需要向内看
+          </div>
+        </div>
+
+        <!-- 四个牌组 -->
+        <div class="tips-section">
+          <div class="tips-sec-hd">✦ 四个牌组与生活领域</div>
+          <div class="tips-suits">
+            <div class="tips-suit">🔥 权杖 — 事业·激情·行动</div>
+            <div class="tips-suit">💧 圣杯 — 情感·直觉·关系</div>
+            <div class="tips-suit">✗ 宝剑 — 思维·冲突·真相</div>
+            <div class="tips-suit">🌿 星币 — 物质·身体·财富</div>
+          </div>
+        </div>
+
+        <div class="tips-footer">
+          塔罗是内心的镜子，不是命运的宣判 &ensp;—&ensp; 越真诚的问题，越深的共鸣
+        </div>
+      </div>
+    </details>
+
+    <!-- ── 问题输入 ── -->
+    <div class="q-field">
+      <textarea id="q-input" maxlength="120"
+        placeholder="例：我在感情 / 事业 / 人生抉择上应如何前行？"></textarea>
+      <div class="q-counter"><span id="q-chars">0</span> / 120</div>
+    </div>
+    <p class="q-optional">若暂无具体问题，可留空，以开放的心感受牌语</p>
+
+    <!-- ── 牌阵选择 ── -->
+    <div class="spread-divider"><span>选择牌阵</span></div>
+
+    <div class="spread-options" id="spread-options">
+
+      <div class="spread-opt" data-spread="single">
+        <div class="sopt-check">✓</div>
+        <div class="sopt-top">
+          <span class="sopt-sym">☽</span>
+          <div class="sopt-info">
+            <div class="sopt-name">单张牌</div>
+            <div class="sopt-pos">当下启示</div>
+          </div>
+          <div class="sopt-count">1 张</div>
+        </div>
+        <p class="sopt-desc">一问一答，直指核心要义</p>
+        <p class="sopt-fit">适合问题清晰明确、想快速获得方向，或感知此刻的能量状态</p>
+      </div>
+
+      <div class="spread-opt sel" data-spread="three">
+        <div class="sopt-check">✓</div>
+        <div class="sopt-top">
+          <span class="sopt-sym">✦</span>
+          <div class="sopt-info">
+            <div class="sopt-name">三牌阵</div>
+            <div class="sopt-pos">过去 · 现在 · 未来</div>
+          </div>
+          <div class="sopt-count">3 张</div>
+        </div>
+        <p class="sopt-desc">审视时间维度中的因果脉络</p>
+        <p class="sopt-fit">适合感情变化、事业发展，或想理解当前处境的来源与走向</p>
+      </div>
+
+      <div class="spread-opt" data-spread="five">
+        <div class="sopt-check">✓</div>
+        <div class="sopt-top">
+          <span class="sopt-sym">⊕</span>
+          <div class="sopt-info">
+            <div class="sopt-name">五牌阵</div>
+            <div class="sopt-pos">过去 · 现在 · 未来 · 潜影 · 建议</div>
+          </div>
+          <div class="sopt-count">5 张</div>
+        </div>
+        <p class="sopt-desc">深度剖析多维度影响因素</p>
+        <p class="sopt-fit">适合复杂抉择、长期困扰，或需要具体行动建议的深度探索</p>
+      </div>
+
+    </div>
+
+    <button class="gold-btn pulse-btn" id="btn-q-begin">召唤命运 ✦</button>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 · 选牌 PICK
+══════════════════════════════════════════ -->
+<div id="s-pick" class="screen">
+
+  <!-- 全屏 3D 牌环 -->
+  <div id="ring-scene">
+    <div id="ring-wrap"></div>
+  </div>
+
+  <!-- 顶部信息条：标题 + 问题 + 进度 -->
+  <div id="pick-top">
+    <div class="pick-hd">
+      <div class="pick-title">THE FATES RING</div>
+      <div class="pick-sub" id="pick-spread-name">过去 · 现在 · 未来</div>
+    </div>
+    <div id="pick-question" class="pick-q"></div>
+    <div id="pick-hint">
+      点击居中的牌即可选择 &ensp;
+      <span id="pick-count">0</span> / <span id="pick-total">3</span> 已选
+    </div>
+  </div>
+
+  <!-- 底部已选牌区 -->
+  <div id="pick-bottom">
+    <div id="slots-row"><!-- built dynamically --></div>
+    <button class="back-btn pick-back" data-to="s-question">← 重新提问</button>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 · 解读 READING
+══════════════════════════════════════════ -->
+<div id="s-reading" class="screen">
+  <div id="rv-inner">
+    <div id="rv-header"></div>
+    <div id="rv-cards-row"></div>
+    <div id="rv-readings"></div>
+    <div id="rv-overall"></div>
+    <div class="rv-footer">
+      <button class="gold-btn" id="btn-reset">✦ 重新占卜</button>
+    </div>
+  </div>
+</div>
+
+<script src="./js/galaxy.js"></script>
+<script src="./js/shuffle.js"></script>
+<script src="./js/main.js"></script>
+</body>
+</html>

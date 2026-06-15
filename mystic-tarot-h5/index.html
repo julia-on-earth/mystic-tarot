@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#060010">
+<title>✦ Mystic Tarot ✦</title>
+<!-- JD H5规范: 禁止使用Google Fonts等境外CDN，样式本地化 -->
+<link rel="stylesheet" href="./styles/main.css">
+<!-- JD H5规范: VW适配方案 — 采用vw/vh+clamp()响应式布局，设计基准750px
+     字体/间距: clamp(min, Xvw, max); 容器: min(Npx, 92vw)
+     兼容Chrome/Safari/Edge最新两个稳定版本 -->
+</head>
+<body>
+
+<canvas id="starCanvas"></canvas>
+<div id="flash"></div>
+
+<!-- ══════════════════════════════
+     SCREEN 1 : QUESTION
+══════════════════════════════ -->
+<div class="screen active" id="s-question">
+  <div class="logo-wrap">
+    <div class="logo">✦ Mystic Tarot ✦</div>
+    <div class="logo-sub" id="logoSub">韦特塔罗 · 三牌阵占卜</div>
+  </div>
+
+  <div class="q-card">
+    <div class="q-label">✦ 今日问题</div>
+    <textarea class="q-textarea" id="qInput" maxlength="100" rows="2"
+      placeholder="今天，你想向宇宙问什么？"></textarea>
+    <div class="q-count"><span id="qLeft">100</span> 字</div>
+
+    <div class="tips-header" id="tipsHeader">
+      <span class="tips-icon">🔮</span>
+      <span class="tips-title">塔罗指引 · 如何与牌建立连接？</span>
+      <span class="tips-arrow">▼</span>
+    </div>
+    <div class="tips-body" id="tipsBody">
+      <div class="tips-inner">
+        <div class="tip-block">
+          <div class="tip-block-title tip-note">✧ 塔罗是什么？</div>
+          塔罗牌起源于15世纪欧洲，共78张，分为大阿卡纳（22张，代表人生重要议题）和小阿卡纳（56张，涵盖日常生活）。它不是预言工具，而是一面镜子——帮助你从不同角度审视内心，激活直觉与洞见。
+        </div>
+        <div class="tip-block">
+          <div class="tip-block-title tip-good">✅ 适合问塔罗的问题</div>
+          <div class="tip-item">「我在这段关系中应该关注什么？」</div>
+          <div class="tip-item">「我目前面临的内在阻碍是什么？」</div>
+          <div class="tip-item">「我在事业上需要什么样的觉醒？」</div>
+          <div class="tip-item">「我如何才能更真实地做自己？」</div>
+          <div class="tip-item">「这次变化对我意味着什么？」</div>
+          <div class="tip-rule">💡 开放式 · 聚焦自身 · 允许多元解读 = 最好的塔罗问题</div>
+        </div>
+        <div class="tip-block">
+          <div class="tip-block-title tip-bad">❌ 不太适合的问题</div>
+          <div class="tip-item">「我会升职吗？」→ 改为「我在职场上应如何精进？」</div>
+          <div class="tip-item">「他/她爱我吗？」→ 改为「这段关系对我的成长有何意义？」</div>
+          <div class="tip-item">「彩票号码是多少？」→ 塔罗给洞见，非预言</div>
+          <div class="tip-item">心情很差时强行抽牌 → 先让自己平静下来</div>
+        </div>
+        <div class="tip-block">
+          <div class="tip-block-title tip-note">✧ 三牌阵说明</div>
+          <div class="tip-item"><strong style="color:var(--gold)">过去</strong>：影响当下的过往经历或已播下的种子</div>
+          <div class="tip-item"><strong style="color:var(--gold)">现在</strong>：你此刻真实所处的状态与核心能量</div>
+          <div class="tip-item"><strong style="color:var(--gold)">未来</strong>：在当前轨迹下可能的走向与提示</div>
+          <div class="tip-rule">🌙 逆位（倒置）牌不是坏兆头，而是提示能量受阻或需要向内看</div>
+        </div>
+        <div class="tip-block">
+          <div class="tip-block-title tip-note">✧ 四个牌组与生活领域</div>
+          <div class="suits-row">
+            <span class="suit-tag">🔥 权杖 — 事业·激情·行动</span>
+            <span class="suit-tag">💧 圣杯 — 情感·直觉·关系</span>
+            <span class="suit-tag">⚔️ 宝剑 — 思维·冲突·真相</span>
+            <span class="suit-tag">🌿 星币 — 物质·身体·财富</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spread Selector -->
+    <div class="spread-sel-label">✦ 选择牌阵</div>
+    <div class="spread-row" id="spreadRow"></div>
+    <div class="spread-detail" id="spreadDetail"></div>
+
+    <button class="btn-start" id="btnStart">✦ 静心，开始抽牌 ✦</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 2 : SHUFFLE
+══════════════════════════════ -->
+<div class="screen" id="s-shuffle">
+  <div style="height:15vh"></div>
+  <div class="shuffle-msg" id="shuffleMsg">宇宙正在为你洗牌……</div>
+  <div class="shuffle-stage" id="shuffleStage"></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 3 : FAN PICK
+══════════════════════════════ -->
+<div class="screen" id="s-pick">
+  <div class="pick-top">
+    <div class="pick-q" id="pickQ"></div>
+    <div class="pick-instruct" id="pickInstruct">
+      凭直觉，选择 <span id="pickNeed">三</span> 张牌 &nbsp;·&nbsp; 已选
+      <span class="pick-count" id="pickN">0</span> / <span id="pickTotal">3</span>
+    </div>
+  </div>
+  <div id="fan-stage"></div>
+</div>
+
+<!-- ══════════════════════════════
+     SCREEN 4 : REVEAL
+══════════════════════════════ -->
+<div class="screen" id="s-reveal">
+  <div class="reveal-header">✦ 牌阵揭示 ✦</div>
+  <div class="reveal-row" id="rvRow"></div>
+  <div class="reading-panel" id="readPanel">
+    <div id="readContent"></div>
+    <!-- AI Reading -->
+    <div class="ai-divider">✦ AI 占卜师综合解读 ✦</div>
+    <div class="ai-status" id="aiStatus"></div>
+    <div id="ai-reading-box"></div>
+    <div class="panel-btns">
+      <button class="btn-act" id="btnAgain">✦ 重新占卜</button>
+    </div>
+  </div>
+</div>
+
+<!-- JD H5规范: JS资源 ./ 相对路径引入 -->
+<script src="./js/main.js"></script>
+</body>
+</html>
